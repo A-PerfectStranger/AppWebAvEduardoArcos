@@ -1,0 +1,92 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+
+<main>
+    <section class="row" aria-labelledby="apiTitle">
+        <h1 id="apiTitle">PoliMusic Web API</h1>
+        <p class="lead">
+            Servicio REST sobre ASP.NET Web API 5.2 y .NET Framework 4.8 que expone el catálogo
+            de canciones de la base de datos <strong>BDD_PoliMusic</strong> (tabla <code>TBL_SONG</code>).
+        </p>
+        <p>
+            <a class="btn btn-primary" href="~/api/song">Ver /api/song</a>
+            <a class="btn btn-outline-dark" href="~/Help">Documentación de la API</a>
+        </p>
+    </section>
+
+    <section class="mt-4" aria-labelledby="endpointsTitle">
+        <h2 id="endpointsTitle">Endpoints disponibles</h2>
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Método</th>
+                    <th scope="col">Ruta</th>
+                    <th scope="col">Descripción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>GET</td><td><code>/api/song</code></td><td>Devuelve todas las canciones.</td></tr>
+                <tr><td>GET</td><td><code>/api/song/{id}</code></td><td>Devuelve una canción por su identificador.</td></tr>
+                <tr><td>POST</td><td><code>/api/song</code></td><td>Crea una canción y devuelve 201 con el recurso creado.</td></tr>
+                <tr><td>PUT</td><td><code>/api/song/{id}</code></td><td>Actualiza una canción existente.</td></tr>
+                <tr><td>DELETE</td><td><code>/api/song/{id}</code></td><td>Elimina una canción.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="mt-4" aria-labelledby="songsTitle">
+        <h2 id="songsTitle">Canciones registradas</h2>
+        <p class="text-muted">Esta lista se carga consumiendo <code>GET /api/song</code> con jQuery.</p>
+        <div id="songsStatus" class="alert alert-info py-2">Cargando canciones…</div>
+        <table id="songsTable" class="table table-sm table-bordered d-none">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Ruta</th>
+                    <th scope="col">Reproducciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+</main>
+
+@section scripts {
+    <script>
+        (function () {
+            var $status = $('#songsStatus');
+            var $table = $('#songsTable');
+
+            $.ajax({ url: '/api/song', type: 'GET', dataType: 'json' })
+                .done(function (songs) {
+                    if (!songs || songs.length === 0) {
+                        $status.removeClass('alert-info alert-danger')
+                               .addClass('alert-warning')
+                               .text('La tabla TBL_SONG no contiene registros.');
+                        return;
+                    }
+
+                    var rows = $.map(songs, function (song) {
+                        return '<tr>' +
+                               '<td>' + song.Id + '</td>' +
+                               '<td>' + $('<div>').text(song.Name || '').html() + '</td>' +
+                               '<td><code>' + $('<div>').text(song.Path || '').html() + '</code></td>' +
+                               '<td>' + (song.Plays === null ? '—' : song.Plays) + '</td>' +
+                               '</tr>';
+                    });
+
+                    $table.find('tbody').html(rows.join(''));
+                    $table.removeClass('d-none');
+                    $status.addClass('d-none');
+                })
+                .fail(function (xhr) {
+                    $status.removeClass('alert-info')
+                           .addClass('alert-danger')
+                           .text('No se pudo consultar la API (HTTP ' + xhr.status + '). ' +
+                                 'Compruebe la cadena de conexión "BDD_PoliMusicConnectionString" en Web.config.');
+                });
+        })();
+    </script>
+}

@@ -13,6 +13,28 @@ textarea {
     max-width: 280px;
 }
 
+/* Tablas de la página Song.aspx (GridView con GridLines=Both) */
+.table-songs {
+    width: auto;
+    margin-bottom: 0;
+    font-size: 15px;
+    border: 1px solid #cccccc;
+    border-collapse: collapse;
+}
+
+    .table-songs th,
+    .table-songs td {
+        padding: 3px 10px;
+        border: 1px solid #cccccc;
+        vertical-align: middle;
+        text-align: left;
+    }
+
+    .table-songs th {
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
 /* Responsive: Portrait tablets and up */
 @media screen and (min-width: 768px) {
     .body-content {

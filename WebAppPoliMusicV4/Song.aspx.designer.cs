@@ -15,6 +15,15 @@ namespace WebAppPoliMusicV4
     {
 
         /// <summary>
+        /// Control gridViewSongRestXml.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gridViewSongRestXml;
+
+        /// <summary>
         /// Control gridViewSong.
         /// </summary>
         /// <remarks>
@@ -24,15 +33,6 @@ namespace WebAppPoliMusicV4
         protected global::System.Web.UI.WebControls.GridView gridViewSong;
 
         /// <summary>
-        /// Control gridView1.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView gridView1;
-
-        /// <summary>
         /// Control gridViewSong1.
         /// </summary>
         /// <remarks>
@@ -40,5 +40,23 @@ namespace WebAppPoliMusicV4
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gridViewSong1;
+
+        /// <summary>
+        /// Control litRestError.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRestError;
+
+        /// <summary>
+        /// Control litSoapError.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litSoapError;
     }
 }
