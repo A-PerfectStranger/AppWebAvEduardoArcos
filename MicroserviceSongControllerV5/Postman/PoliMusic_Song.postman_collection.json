@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "PoliMusic - Canciones (MicroserviceSongControllerV5)",
+    "description": "Colección para probar el CRUD de canciones del microservicio MicroserviceSongControllerV5.\n\nUso:\n1. Arranca la API con: dotnet run --launch-profile http (escucha en http://localhost:5090).\n2. Ejecuta las peticiones en orden (o usa el Collection Runner).\n3. La petición 04 (POST Crear) guarda el ID generado en la variable de colección {{cancion_id}}, que usan las peticiones siguientes.\n\nCada petición incluye pruebas automáticas (pestaña Tests/Scripts) que validan el código HTTP y el cuerpo de la respuesta.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5090",
+      "type": "string"
+    },
+    {
+      "key": "cancion_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - GET Listar todas las canciones",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('Devuelve un arreglo de canciones', () => {",
+              "    const canciones = pm.response.json();",
+              "    pm.expect(canciones).to.be.an('array');",
+              "    pm.expect(canciones.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones"]
+        },
+        "description": "Lista todas las canciones registradas en dbo.TBL_SONG."
+      }
+    },
+    {
+      "name": "02 - GET Obtener canción por ID (1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('Devuelve la canción solicitada', () => {",
+              "    const cancion = pm.response.json();",
+              "    pm.expect(cancion.idCancion).to.eql(1);",
+              "    pm.expect(cancion).to.have.property('nombre');",
+              "    pm.expect(cancion).to.have.property('ruta');",
+              "    pm.expect(cancion).to.have.property('reproducciones');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "1"]
+        },
+        "description": "Obtiene la canción con ID_SONG = 1."
+      }
+    },
+    {
+      "name": "03 - GET Canción inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404 Not Found', () => pm.response.to.have.status(404));",
+              "",
+              "pm.test('Devuelve ProblemDetails', () => {",
+              "    const problema = pm.response.json();",
+              "    pm.expect(problema.title).to.eql('Canción no encontrada');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones/9999",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "9999"]
+        },
+        "description": "Caso de error: el ID 9999 no existe, debe responder 404."
+      }
+    },
+    {
+      "name": "04 - POST Crear canción",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Incluye header Location', () => pm.expect(pm.response.headers.has('Location')).to.be.true);",
+              "",
+              "const creada = pm.response.json();",
+              "",
+              "pm.test('Devuelve la canción con ID generado por la base de datos', () => {",
+              "    pm.expect(creada.idCancion).to.be.above(0);",
+              "    pm.expect(creada.nombre).to.eql('Prueba CRUD');",
+              "    pm.expect(creada.ruta).to.eql('../songFiles/prueba.mp3');",
+              "    pm.expect(creada.reproducciones).to.eql(5);",
+              "});",
+              "",
+              "// Guarda el ID recién creado para usarlo en las peticiones de actualizar y eliminar.",
+              "pm.collectionVariables.set('cancion_id', creada.idCancion);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba CRUD\",\n  \"ruta\": \"../songFiles/prueba.mp3\",\n  \"reproducciones\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/canciones",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones"]
+        },
+        "description": "Crea una canción nueva. El ID lo genera SQL Server (IDENTITY) y se guarda en {{cancion_id}}."
+      }
+    },
+    {
+      "name": "05 - POST Datos inválidos (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 400 Bad Request', () => pm.response.to.have.status(400));",
+              "",
+              "pm.test('Reporta errores de validación en Nombre y Reproducciones', () => {",
+              "    const errores = pm.response.json().errors;",
+              "    pm.expect(errores).to.have.property('Nombre');",
+              "    pm.expect(errores).to.have.property('Reproducciones');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"ruta\": \"../songFiles/invalida.mp3\",\n  \"reproducciones\": -3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/canciones",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones"]
+        },
+        "description": "Caso de error: nombre vacío y reproducciones negativas deben devolver 400 con los mensajes de validación."
+      }
+    },
+    {
+      "name": "06 - PUT Actualizar canción",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba CRUD editada\",\n  \"ruta\": \"../songFiles/editada.mp3\",\n  \"reproducciones\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/canciones/{{cancion_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "{{cancion_id}}"]
+        },
+        "description": "Actualiza la canción creada en la petición 04. Usa la variable {{cancion_id}}."
+      }
+    },
+    {
+      "name": "07 - GET Verificar actualización",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('Los datos fueron actualizados', () => {",
+              "    const cancion = pm.response.json();",
+              "    pm.expect(cancion.nombre).to.eql('Prueba CRUD editada');",
+              "    pm.expect(cancion.ruta).to.eql('../songFiles/editada.mp3');",
+              "    pm.expect(cancion.reproducciones).to.eql(12);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones/{{cancion_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "{{cancion_id}}"]
+        },
+        "description": "Comprueba que el PUT persistió los cambios."
+      }
+    },
+    {
+      "name": "08 - PUT Canción inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"No existe\",\n  \"ruta\": \"../songFiles/no-existe.mp3\",\n  \"reproducciones\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/canciones/9999",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "9999"]
+        },
+        "description": "Caso de error: actualizar un ID inexistente debe devolver 404."
+      }
+    },
+    {
+      "name": "09 - DELETE Eliminar canción",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 204 No Content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones/{{cancion_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "{{cancion_id}}"]
+        },
+        "description": "Elimina la canción de prueba creada en la petición 04."
+      }
+    },
+    {
+      "name": "10 - GET Verificar eliminación (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones/{{cancion_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "{{cancion_id}}"]
+        },
+        "description": "Tras eliminar, la canción ya no debe existir."
+      }
+    },
+    {
+      "name": "11 - DELETE Canción ya eliminada (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/canciones/{{cancion_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "canciones", "{{cancion_id}}"]
+        },
+        "description": "Caso de error: eliminar dos veces el mismo ID devuelve 404 la segunda vez."
+      }
+    }
+  ]
+}

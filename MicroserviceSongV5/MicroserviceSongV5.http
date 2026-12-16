@@ -1,0 +1,36 @@
+@MicroserviceSongV5_HostAddress = http://localhost:5280
+
+### Listar todas las canciones (GET /api/songs)
+GET {{MicroserviceSongV5_HostAddress}}/api/songs
+Accept: application/json
+
+### Obtener una canción por ID (GET /api/songs/{id})
+GET {{MicroserviceSongV5_HostAddress}}/api/songs/1
+Accept: application/json
+
+### Crear una canción (POST /api/songs)
+POST {{MicroserviceSongV5_HostAddress}}/api/songs
+Content-Type: application/json
+
+{
+  "songName": "Nueva canción",
+  "songPath": "../songFiles/nueva-cancion.mp3",
+  "plays": 0
+}
+
+### Actualizar una canción (PUT /api/songs/{id})
+PUT {{MicroserviceSongV5_HostAddress}}/api/songs/7
+Content-Type: application/json
+
+{
+  "songName": "Nueva canción (Actualizada)",
+  "songPath": "../songFiles/nueva-cancion.mp3",
+  "plays": 15
+}
+
+### Eliminar una canción (DELETE /api/songs/{id})
+DELETE {{MicroserviceSongV5_HostAddress}}/api/songs/7
+
+### Swagger UI
+GET {{MicroserviceSongV5_HostAddress}}/swagger/index.html
+Accept: text/html

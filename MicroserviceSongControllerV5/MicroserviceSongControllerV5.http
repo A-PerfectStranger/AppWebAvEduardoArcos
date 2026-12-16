@@ -1,0 +1,34 @@
+@MicroserviceSongControllerV5_HostAddress = http://localhost:5090
+
+### GET: listar todas las canciones
+GET {{MicroserviceSongControllerV5_HostAddress}}/api/canciones
+Accept: application/json
+
+### GET: obtener una canción por ID
+GET {{MicroserviceSongControllerV5_HostAddress}}/api/canciones/1
+Accept: application/json
+
+### POST: crear una nueva canción
+POST {{MicroserviceSongControllerV5_HostAddress}}/api/canciones
+Content-Type: application/json
+
+{
+  "nombre": "Nueva Cancion",
+  "ruta": "../songFiles/nueva-cancion.mp3",
+  "reproducciones": 0
+}
+
+### PUT: actualizar una canción existente
+PUT {{MicroserviceSongControllerV5_HostAddress}}/api/canciones/1
+Content-Type: application/json
+
+{
+  "nombre": "Adventure (Remastered)",
+  "ruta": "../songFiles/bensound-adventure.mp3",
+  "reproducciones": 10
+}
+
+### DELETE: eliminar una canción
+DELETE {{MicroserviceSongControllerV5_HostAddress}}/api/canciones/1
+
+###
